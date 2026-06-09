@@ -1,0 +1,8 @@
+.env
+*.log
+__pycache__
+config.*
+token.*
+*session*
+*.out
+secrets/*

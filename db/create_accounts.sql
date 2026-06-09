@@ -1,0 +1,21 @@
+CREATE TABLE accounts (
+	id integer NOT NULL, 
+	created_at timestamp without time zone NOT NULL, 
+	updated_at timestamp without time zone NOT NULL, 
+	reseller_id integer NOT NULL, 
+	installation_id integer NOT NULL, 
+	name character varying, 
+	account_class_id integer NOT NULL, 
+	primary_name character varying, 
+	country character varying, 
+	email character varying, 
+	status character varying, 
+	balance numeric, 
+	account_type_id integer NOT NULL, 
+	owner_id integer,
+	tech_user_id integer, 
+	bill_user_id integer, 
+	manager_id integer, 
+	custom_attributes jsonb,
+	UNIQUE(id, reseller_id, installation_id)
+);
