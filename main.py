@@ -14,6 +14,9 @@ def main():
 
 		start_import()
 		import_accounts(LAST_RUN)
+		import_subscriptions(LAST_RUN)
+
+		finish_import()
 
 	except Exception as e:
 		logger.error(f"Service error: {e}")

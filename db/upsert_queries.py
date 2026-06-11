@@ -17,3 +17,20 @@ INSERT INTO accounts(
             EXCLUDED.account_type_id, EXCLUDED.owner_id, EXCLUDED.tech_user_id, EXCLUDED.bill_user_id, EXCLUDED.manager_id, EXCLUDED.custom_attributes)
 ;
 """
+
+
+update_subscriptions_query = """
+INSERT INTO subscriptions(
+            id, plan_id, account_id, reseller_id, installation_id, name, start_date, 
+            expiration_date, created_at, updated_at, status, promo_code, trial, plan_period_id)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, 
+            %s, %s, %s, %s, %s, %s, %s)
+	ON CONFLICT (id, account_id, reseller_id, installation_id)
+	DO UPDATE SET (
+            plan_id, name, start_date, expiration_date, created_at, 
+            updated_at, status, promo_code, trial, plan_period_id)
+			= (
+            EXCLUDED.plan_id, EXCLUDED.name, EXCLUDED.start_date, EXCLUDED.expiration_date,
+            EXCLUDED.created_at, EXCLUDED.updated_at, EXCLUDED.status, EXCLUDED.promo_code, EXCLUDED.trial, EXCLUDED.plan_period_id)
+;
+"""
