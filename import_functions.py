@@ -3,7 +3,7 @@ import datetime as dt
 from api_client import ActivePlatformApi
 from config import installations, pg_config
 from db.db_client import PostgreClient
-from db.upsert_queries import update_accounts_query, update_subscriptions_query
+from db.upsert_queries import update_accounts_query, update_subscriptions_query, update_charges_query, update_plans_query
 from psycopg2.extras import Json
 from psycopg2.extensions import register_adapter
 
@@ -74,4 +74,33 @@ def import_subscriptions(from_date: dt.datetime):
 		for batch in client.get_subscriptions(params):
 			logger.info(f"{len(batch)} new records fetched")
 			dest_conn.execute(update_subscriptions_query, [tuple(sub.values()) for sub in batch])
+	update_import()
+
+
+def import_charges(from_date: dt.datetime):
+	global STEP 
+	STEP = 'charges'
+	for installation in installations:
+		logger.info(f"fetching {installation.get('short_name')} reseller's {installation.get('reseller_id')} charges")
+		client = ActivePlatformApi(installation.get('id'), installation.get('reseller_id'), 
+			installation.get('base_url'), installation.get('api_token'))
+		params = {'filters[updated_at][]': '> ' + str(from_date.astimezone().isoformat())}
+		dest_conn = PostgreClient(pg_config)
+		for batch in client.get_reseller_charges(params):
+			logger.info(f"{len(batch)} new records fetched")
+			dest_conn.execute(update_charges_query, [tuple(charge.values()) for charge in batch])
+	update_import()
+
+def import_plans(from_date: dt.datetime):
+	global STEP 
+	STEP = 'plans'
+	for installation in installations:
+		logger.info(f"fetching {installation.get('short_name')} reseller's {installation.get('reseller_id')} plans")
+		client = ActivePlatformApi(installation.get('id'), installation.get('reseller_id'), 
+			installation.get('base_url'), installation.get('api_token'))
+		params = {'filters[updated_at][]': '> ' + str(from_date.astimezone().isoformat())}
+		dest_conn = PostgreClient(pg_config)
+		for batch in client.get_plans(params):
+			logger.info(f"{len(batch)} new records fetched")
+			dest_conn.execute(update_plans_query, [tuple(plan.values()) for plan in batch])
 	update_import()

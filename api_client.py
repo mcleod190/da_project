@@ -30,18 +30,30 @@ class ActivePlatformApi:
 		next_page = True
 		data = []
 		while next_page:
-			params['page[number]'] = page
-			res = self.send_request(self.reseller_id, 'charges', params)
+			params['page'] = page
+			params['per_page'] = per_page
+			res = self.send_request('charges', params)
 			data = [{'id': dic['id'], 
-						'subscription_id': dic['attributes']['subscription_id'],
-						'amount': dic['attributes']['amount'],
-						'net_cost': dic['attributes']['net_cost'],
-						'reseller_id': dic['relationships']['reseller']['data']['id'],
-						'installation_id': 1,
-						'operate_from': dic['attributes']['operate_from'],
-						'operate_to': dic['attributes']['operate_to'],
-						'create_at': to_utc(dic['attributes']['created_at']),
-						'plan_id': dic['relationships']['plan']['data']['id']} for dic in res['data']]
+						'subscription_id': dic['subscription_id'],
+						'subscription_resource_id': dic['subscription_resource_id'],
+						'subscription_resource_name': dic['subscription_resource_name'],
+						'plan_resource_id': dic['plan_resource_id'],
+						'resource_id': dic['resource_id'],
+						'quantity': dic['quantity'],
+						'operate_from': dic['operate_from'],
+						'operate_to': dic['operate_to'],
+						'duration': dic['duration'],
+						'description': dic['description'],
+						'unit_price': dic['unit_price'],
+						'amount': dic['amount'],
+						'status': dic['status'],
+						'type': dic['type'],
+						'order_id': dic['order_id'],
+						'close_date': dic['close_date'],
+						'created_at': to_utc(dic['created_at']),
+						'updated_at': to_utc(dic['updated_at']),
+						'reseller_id': self.reseller_id,
+						'installation_id': self.installation_id} for dic in res]
 			next_page = len(res) == per_page
 			page += 1
 			yield data
@@ -106,6 +118,35 @@ class ActivePlatformApi:
 						'account_type_id': dic['account_type_id'],
 						'custom_attributes': dic['custom_attributes']
 						} for dic in res]
+			next_page = len(res) == per_page
+			page += 1
+			yield data
+
+
+	def get_plans(self, params):
+		page = 1
+		per_page = 1000
+		next_page = True
+		data = []
+		while next_page:
+			params['page'] = page
+			params['per_page'] = per_page
+			res = self.send_request('plans', params)
+			data = [{'id': dic['id'], 
+						'status': dic['status'],
+						'name': dic['name'],
+						'created_at': to_utc(dic['created_at']),
+						'updated_at': to_utc(dic['updated_at']),
+						'public': dic['public'],
+						'product_category_id': dic['product_category_id'],
+						'product_category': dic['product_category'],
+						'product_id': dic['product_id'],
+						'product_name': dic['product'],
+						'plan_class_id': dic['plan_class_id'],
+						'plan_class': dic['plan_class'],
+						'billing_type': dic['billing_type'],
+						'reseller_id': self.reseller_id,
+						'installation_id': self.installation_id} for dic in res]
 			next_page = len(res) == per_page
 			page += 1
 			yield data
